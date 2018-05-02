@@ -50,7 +50,7 @@ The process of migration was based on the youtube video **Redux Crash Course Wit
 [<img src="https://downloader.disk.yandex.ru/preview/6615fe6334a01bfa926f71d54fa04ed797ee9bb82b17b7fc9b36ec2fcdf77c20/5ae9d476/0acWjf_Znov2i6P-XTV3TE0iYaTKKduq5qHprJkrkp-teJC87265_xwBHniT7v5MsvoB-yzw3qxbGRMi98aEow%3D%3D?uid=0&filename=Screenshot%20from%202018-05-02%2012-04-13.png&disposition=inline&hash=&limit=0&content_type=image%2Fpng&tknv=v2&size=2048x2048" width="300"/>](https://www.youtube.com/watch?v=93p3LxR9xfM&t=3069s)
 
 
-1. Install following packages: 
+## 1. Install following packages: 
 ```shell
 npm i redux react-redux react-thunk
 ```
@@ -59,7 +59,7 @@ a few words about these packages:
 *react-redux* - library that binds two together
 *react-thunk* - middleware for redux
 
-2. in App.js file
+## 2. in App.js file
 ```javascript
 import { Provider } from "react-redux"
 import store from "./store"
@@ -77,7 +77,7 @@ return (
 
 > Concretely, a higher-order component is a function that takes a component and returns a new component (whereas a normal component transforms props into UI).
 
-3. create store.js file
+## 3. create store.js file
 we import store in App.js. 
 
 So lets create [one](https://redux.js.org/api-reference/createstore)
@@ -134,7 +134,7 @@ This is important for us, as our application fetch data from the Guardian API an
 
 Finally, we import `rootReducer` from `./reducers/index.js` and we have a look at it in the next stage. 
 
-4. in `src` create `reducers` folder
+## 4. in `src` create `reducers` folder
 
 inside this folder, lets first create `index.js` file 
 ```javascript
@@ -171,7 +171,7 @@ just before we look at the guardianFetchReducer, some notes on any `reducer` pas
 > - it must never return `undefined`. It is too easy to do this by mistake via an early `return` statement, so `combineReducers` throws if you do that instead of letting the error manifest itself somewhere else.
 > - if the `state` given to it is `undefined`, it must return the initial state for this specific reducer.   
   
-5. inside the `reducers` folder lets create `guardianFetchReducer.js` file
+## 5. inside the `reducers` folder lets create `guardianFetchReducer.js` file
 ```javascript
 import { FETCH_GUARDIAN } from "../actions/types";
 
@@ -191,7 +191,9 @@ export default function(state = initialState, action) {
   }
 }
 ```
-Lets recall that `reducer` is a pure function that takes the previous state and an action, and returns the next state. This is exactly what happens here. 
+We will deal with `FETCH_GUARDIAN` **type** in the next step. 
+
+For now, lets recall that `reducer` is a pure function that takes the previous state and an action, and returns the next state. This is exactly what happens here. 
 
 This function complies with the rules mentioned above 
 > returns previous state if it doesn't recognised the action
@@ -213,5 +215,47 @@ export default function(state = initialState, action) {
 ...
 ```
 
+Lets have a closer look at what we return 
+```javascript
+    case FETCH_GUARDIAN:
+      return {
+        ...state,
+        articles: action.payload
+      };
+```
+first of all we want to return a current state and we do it using spread operator `...state` and we add `articles: action.payload` (why `action.payload` will become clear when we talk about _actions_ later.
+
+## 6. lets create `actions` folder in `src`
+the very first file we create there is `types.js`. This file is just defining a couple of constants. 
+```javascript
+export const FETCH_GUARDIAN = "FETCH_GUARDIAN";
+```
+
+this const is imported in step 5. 
+
+## 7. action creation
+inside `actions` folder we create `guardianFetchAction.js` file. 
+
+```javascript
+import { FETCH_GUARDIAN } from "./types";
+import { guardianRequest } from "../utils/fetchGuard";
+
+export function fetchGuardian() {
+  return function(dispatch) {
+    guardianRequest().then(articles =>
+      dispatch({
+        type: FETCH_GUARDIAN,
+        payload: articles.response.results
+      })
+    );
+  };
+}
+```
+here we also `import "FETCH_GUARDIAN" from "./type" which is just action type. 
+`guardianRequest` is a function that fetch data from the Guardian API (adds dev key to it).
+
+
+
+ 
 
 
