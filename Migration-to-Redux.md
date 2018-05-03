@@ -254,7 +254,92 @@ export function fetchGuardian() {
 here we also `import "FETCH_GUARDIAN" from "./type" which is just action type. 
 `guardianRequest` is a function that fetch data from the Guardian API (adds dev key to it).
 
+The `guardianRequest` function used to be part of `componentDidMount()` in `MultppleArticles` component. Now we took it away from there and it became part of the actioncreator. We also deleted the state `articles` from the component as now it's going to be handled by `store`
 
+Finally, when we get the data from `guardianRequest` we dispatch it to the reducer
+```javascript
+...
+.then(articles =>
+      dispatch({
+        type: FETCH_GUARDIAN,
+        payload: articles.response.results
+      })
+    );
+...
+```
+Our reducer already has `case` for `FETCH_GUARDIAN'
+```javascript
+    case FETCH_GUARDIAN:
+      return {
+        ...state,
+        articles: action.payload
+      };
+```
+
+## 8. Making changes to `MulptipleArticles` component
+after we deleted `componentDidMount` in the previous step. Here are the additions we have to make to our component.
+```javascript
+...
+import { connect } from "react-redux";
+import { fetchGuardian } from "../actions/guardianFetchAction";
+...
+class MultipleArticles extends Component {
+...
+  componentWillMount() {
+    this.props.fetchGuardian();
+  }
+...
+}
+
+const mapStateToProps = state => ({
+  articles: state.articles.articles
+});
+
+export default connect(mapStateToProps, { fetchGuardian })(MultipleArticles);
+```
+The full description for `connect` could be found [here](https://github.com/reactjs/react-redux/blob/master/docs/api.md#connectmapstatetoprops-mapdispatchtoprops-mergeprops-options)
+
+The `connect` has two sets of parenthesis and the second one has the component `MultipleArticles` 
+
+`connect([mapStateToProps], [mapDispatchToProps], [mergeProps], [options])` 
+> connects a React component to a Redux store. `connect` is a facade around `connectAdvanced`, providing a convenient API for the most common use cases. 
+
+> It does not modify the component class passed to it; instead, it returns a new, connected component class for you to use.
+
+**Arguments**
+> * `[mapStateToProps(state, [ownProps]): stateProps]`(_Function_): if this argument is specified, the new component will subscribe to Redux store updates. This means that any time the store is updated, `mapStateProps` will be called. The results of `mapStateProps` must be a plain object, which will be merged into the component's props. If you don't want to subscribe to store updates, pass `null` or `undefined` in place of `mapStateToProps`.
+
+> If your `mapStateToProps` function is declared as taking two parameters, it will be called with the store state as the first parameter and the props passed to the connected component as the second parameter, and will also be re-invoked whenever the connected component receives new props as determined by shallow equality comparisons. (The second parameter is normally referred to as `ownProps` by convention.)
+
+In our case 
+```javascript
+const mapStateToProps = state => ({
+  articles: state.articles.articles
+});
+```
+the first .articles after state is from our root `reducer`, and second .articles is from our `guardianFetchReducer`
+
+I have a couple of questions with this step:
+* in `componentWillMount` we call `this.props.fetchGuardian()`. At what stage, `fetchGuardian()' has became part of props. 
+* when we `connect(mapStateToProps, { fetchGuardian })`, what happens when we pass `{ fetchGuardian }`
+
+So, I deleted `{ fetchGuardian }` in `connect` and immediately I received an error: 
+_TypeError: this.props.FetchGuardian is not a function`. 
+
+Having a closer look at the [docs](https://github.com/reactjs/react-redux/blob/master/docs/api.md#inject-todos-todoactioncreators-as-todoactions-and-counteractioncreators-as-counteractions) for the second argument that we pass to `conect` is `mapDispatchToProps`
+> `[mapDispatchToProps(dispatch, [ownProps]):dispatchProps](_Object_ or _Function_): if an object is passed, each function inside it is assumed to be a Redux action creator An object with the same function names, but with every action creator wrapped into a `dispatch` call so they may be invoked directly, will be merged into the component's props. 
+
+Sound ligit!
+
+> If a function is passed, it will be given `dispatch` as the first parameter. It is up to you to return an abject that somehow uses `dispatch` to bind action creators in your own way.
+
+> If your `mapDispatchToProps` function is declared as taking two parameters, it will be called with `dispatch` as the first parameter and the props passed to the connected component as the second parameter, and will be re-invoked whenever the connected component receives new props. (The second parameter is normally referred to as `ownProps` by convention.)
+
+> If you do not supply your own `mapDispatchToProps` function or object full of action creators, the default `mapDispatchToProps` implementation just injects `dispatch` into your components props. 
+
+??? The sentence about _injects `dispatch` into your components props_ needs firther clarification.
+
+  
 
  
 
