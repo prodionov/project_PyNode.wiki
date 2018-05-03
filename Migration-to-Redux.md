@@ -339,7 +339,32 @@ Sound ligit!
 
 ??? The sentence about _injects `dispatch` into your components props_ needs firther clarification.
 
-  
+Here, it is worth looking at one more time at Redux (docs)[https://redux.js.org/api-reference/store] for `dispatch(action)`
+
+> Dispatches an action. This is the only way to trigger a state change.
+
+> The store's reducing function will be called with the current `getState()` result and the given `action` synchronously. Its return value will be considered the next state. It will be returned from `getState()` from now on , and the change listeners will immediately be notified. 
+
+???
+
+finally, in your component, if you used `this.state.` for articles it should be replaced with `this.props.articles`, as `mapStateToProps` made articles available in component as part of `props`
+
+## 9. 
+Finally, it is recommended to add PropTypes to the component
+
+```javascript
+import PropTypes from "prop-types";
+...
+Posts.propTypes = {
+  fetchGuardian: PropTypes.func.isRequired,
+  articles: PropTypes.array.isRequired
+};
+
+```
+
+I will make a separate wiki about it. 
+
+
 
  
 
