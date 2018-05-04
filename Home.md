@@ -1,7 +1,9 @@
 # Table of content
 1. Redux
     
-    1.1 [Migration to Redux (Part 1)](https://github.com/prodionov/project_PyNode/wiki/Migration-to-Redux)
+    1.1 [Migration to Redux (Part 1)](https://github.com/prodionov/project_PyNode/wiki/Migration-to-Redux-(Part-1))
+
+    1.2 [Migration to Redux (Part 2)](https://github.com/prodionov/project_PyNode/wiki/Migration-to-Redux-(Part-2))
 2. D3.js
     
     2.1 [D3 dragging in React](https://github.com/prodionov/project_PyNode/wiki/D3-dragging-in-React)
