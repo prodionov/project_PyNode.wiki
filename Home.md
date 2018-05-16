@@ -1,7 +1,7 @@
 # Table of content
 1. Influence score
 
-    1.1 [How influence score is calculated](#)
+    1.1 [How influence score is calculated](https://github.com/prodionov/project_PyNode/wiki/The-influence-score-calculation)
 
 2. Redux
     
